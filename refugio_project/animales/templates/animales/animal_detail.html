@@ -3,45 +3,68 @@
 {% block title %}Detalle de {{ animal.nombre }}{% endblock %}
 
 {% block content %}
-    <h2 style="color: #007bff;"> Detalles de {{ animal.nombre }} </h2>
+    <h2 class="text-primary mb-4">Detalles de {{ animal.nombre }}</h2>
     
-    <div style="display: flex; gap: 20px; border: 1px solid #ccc; padding: 20px; border-radius: 8px;">
+    <div class="row border p-4 rounded shadow-sm">
         
-        <div style="flex: 1;">
+        <div class="col-md-5 mb-3 mb-md-0">
             {% if animal.foto %}
                 <img src="{{ animal.foto.url }}" alt="Foto de {{ animal.nombre }}" 
-                     style="width: 100%; max-height: 400px; object-fit: cover; border-radius: 4px;">
+                    class="img-fluid rounded" style="max-height: 400px; object-fit: cover;">
             {% else %}
-                <p>⚠️ No hay foto disponible.</p>
+                <p class="alert alert-warning">No hay foto disponible</p>
             {% endif %}
         </div>
 
-        <div style="flex: 2;">
+        <div class="col-md-7">
             <h3>Datos Principales</h3>
             <ul>
-                <li>Especie: **{{ animal.especie }}**</li>
-                <li>Raza: **{{ animal.raza }}**</li>
-                <li>Edad: **{{ animal.edad }}** años</li>
-                <li>Sexo: **{{ animal.sexo }}**</li>
+                <li>Especie: {{ animal.especie }}</li>
+                <li>Raza: {{ animal.raza }}</li>
+                <li>Edad: {{ animal.edad }} años</li>
+                <li>Sexo: {{ animal.sexo }}</li>
             </ul>
 
             <h3>Descripción</h3>
             <p>{{ animal.descripcion }}</p>
 
-            {% if user.is_authenticated %}
-                <hr>
-                <h4>Acciones de Gestión</h4>
-                <a href="{% url 'animales:editar' pk=animal.pk %}" 
-                   style="padding: 8px 15px; background-color: #ffc107; color: #333; text-decoration: none; border-radius: 4px; margin-right: 10px;">
-                    ✏️ Editar Datos
-                </a>
-                <a href="{% url 'animales:eliminar' pk=animal.pk %}" 
-                   style="padding: 8px 15px; background-color: #dc3545; color: white; text-decoration: none; border-radius: 4px;">
-                    🗑️ Eliminar Animal
-                </a>
+            {% if animal.subido_por %}
+                <p>
+                    <small class="text-muted">
+                        Publicado por: <strong>{{ animal.subido_por.username }}</strong>
+                    </small>
+                </p>
             {% endif %}
 
-            <p style="margin-top: 20px;"><a href="{% url 'animales:lista' %}">↩️ Volver al Listado</a></p>
-        </div>
+            <hr>
+            
+            <div class="acciones">
+                <h4>Acciones de Gestión</h4>
+                
+                {% if solicitud_aprobada %}
+                    <div class="alert alert-success">
+                        ¡Felicitaciones! Tu solicitud para {{ animal.nombre }} fué aprobada. 
+                        {{ animal.subido_por.username }} te va acontactar.
+                    </div>
+                {% elif puede_adoptar %}
+                    <a href="{% url 'animales:adoptar_confirmacion' pk=animal.pk %}" class="btn btn-success">
+                        Adoptar este Animal
+                    </a>
+                {% else %}
+                    {% if not animal.disponible and not solicitud_aprobada %}
+                        <div class="alert alert-warning">
+                            Este animal no está disponible para adoptar.
+                        </div>
+                    {% elif animal.subido_por == user and animal.disponible %}
+                        <a href="{% url 'animales:modificar_animal' pk=animal.pk %}" class="btn btn-info">Modificar</a>
+                        <a href="{% url 'animales:eliminar_animal' pk=animal.pk %}" class="btn btn-danger">Eliminar</a>
+                    {% endif %}
+                {% endif %}
+            
+                <a href="{% url 'animales:lista_animales' %}" class="btn btn-secondary mt-2">
+                    Volver al Listado
+                </a>
+            </div>
+            </div>
     </div>
 {% endblock %}
